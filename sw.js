@@ -1,6 +1,6 @@
 // Deepvale offline cache. The runtime (cdn/) never changes: cache first.
 // Everything else (the game itself): network first, so updates arrive; cache when offline.
-const CACHE = "deepvale-20261204205840";
+const CACHE = "deepvale-20261204210125";
 self.addEventListener("install", e => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil(
     caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))
@@ -27,6 +27,8 @@ self.addEventListener("fetch", e => {
     if (url.pathname.includes("/cdn/")) {
         e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(keep)));
     } else {
-        e.respondWith(fetch(req).then(keep).catch(() => caches.match(req, { ignoreSearch: true })));
+        // "no-cache": always ask the server, so an update shows up the next time the app opens
+        e.respondWith(fetch(req, { cache: "no-cache" }).then(keep)
+            .catch(() => caches.match(req, { ignoreSearch: true })));
     }
 });
