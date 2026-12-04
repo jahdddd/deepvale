@@ -195,6 +195,7 @@ function show_infobox() {
         html, body { height: 100%; overflow: hidden; overscroll-behavior: none; background: #000; }
         * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
             -webkit-tap-highlight-color: transparent; }
+        #canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
         #infobox { background: #000 !important; color: #ffe06e !important; font-family: monospace; }
         #transfer, #status { color: #8890b0; font-family: monospace; }
         #dvrotate { display: none; position: fixed; inset: 0; z-index: 2147483647; background: #0c0e1c;
@@ -470,6 +471,29 @@ frameborder="1"
             tip.style.display = "block";
             setTimeout(function () { tip.style.display = "none"; }, 12000);
         }
+        // pygbag sizes the canvas while it is still 1x1 (so it comes out square) and never
+        // looks again: size it ourselves, keeping the game's shape, whenever anything changes.
+        function fit() {
+            var c = document.getElementById("canvas");
+            if (!c || c.width < 8 || c.height < 8) return;
+            var W = window.innerWidth, H = window.innerHeight, ar = c.width / c.height;
+            var w = W, h = Math.round(W / ar);
+            if (h > H) { h = H; w = Math.round(H * ar); }
+            var s = c.style;
+            if (s.width !== w + "px" || s.height !== h + "px" || s.getPropertyPriority("width") !== "important") {
+                s.setProperty("width", w + "px", "important");
+                s.setProperty("height", h + "px", "important");
+                s.setProperty("position", "fixed", "important");
+                s.setProperty("left", Math.round((W - w) / 2) + "px", "important");
+                s.setProperty("top", Math.round((H - h) / 2) + "px", "important");
+                s.setProperty("right", "auto", "important");
+                s.setProperty("bottom", "auto", "important");
+                s.setProperty("margin", "0", "important");
+            }
+        }
+        window.addEventListener("resize", function () { fit(); setTimeout(fit, 150); setTimeout(fit, 500); });
+        window.addEventListener("orientationchange", function () { setTimeout(fit, 150); setTimeout(fit, 600); });
+        setInterval(fit, 400);
         if ("serviceWorker" in navigator) {
             navigator.serviceWorker.register("sw.js").catch(function (e) { console.warn("sw", e); });
         }

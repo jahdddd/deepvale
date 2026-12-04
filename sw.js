@@ -1,6 +1,6 @@
 // Deepvale offline cache. The runtime (cdn/) never changes: cache first.
 // Everything else (the game itself): network first, so updates arrive; cache when offline.
-const CACHE = "deepvale-20261204204454";
+const CACHE = "deepvale-20261204205840";
 self.addEventListener("install", e => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil(
     caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))
